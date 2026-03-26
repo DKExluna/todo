@@ -2,165 +2,258 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <title>进阶版冒险者终端 V2.0</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>硬核冒险者终端 V4.0</title>
     <style>
-        :root { --primary: #818cf8; --bg: #0f172a; --card: #1e293b; --text: #f1f5f9; }
-        body { font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif; background: var(--bg); color: var(--text); padding: 20px; display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; }
-        .container { background: var(--card); border-radius: 16px; padding: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); width: 400px; min-width: 300px; }
-        h2 { color: var(--primary); border-bottom: 1px solid #334155; padding-bottom: 10px; margin-top: 0; display: flex; justify-content: space-between; align-items: center;}
-        .stats-bar { display: flex; justify-content: space-around; background: #334155; padding: 15px; border-radius: 10px; margin-bottom: 20px; font-weight: bold; border: 1px solid #475569; }
-        .task-card { background: #334155; margin: 10px 0; padding: 12px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; border-left: 4px solid var(--primary); transition: 0.2s; }
-        .task-card:hover { transform: translateX(5px); background: #3e4c5e; }
-        .reward-tag { background: #f59e0b; color: #fff; padding: 2px 8px; border-radius: 4px; font-size: 0.8em; margin-left: 8px; }
-        .input-group { display: grid; gap: 10px; background: #334155; padding: 15px; border-radius: 10px; margin-top: 20px; }
-        input, select { background: #1e293b; border: 1px solid #475569; color: white; padding: 8px; border-radius: 6px; outline: none; }
-        input:focus { border-color: var(--primary); }
-        .btn { cursor: pointer; border: none; padding: 8px 15px; border-radius: 6px; font-weight: bold; transition: 0.3s; }
-        .btn-green { background: #10b981; color: white; }
-        .btn-primary { background: #6366f1; color: white; width: 100%; }
-        .btn-ghost { background: transparent; border: 1px solid #475569; color: #94a3b8; font-size: 12px; }
-        .btn-ghost:hover { border-color: var(--primary); color: white; }
+        :root { --p: #818cf8; --bg: #0f172a; --c: #1e293b; --t: #f1f5f9; --gold: #f59e0b; --danger: #ef4444; --success: #10b981; }
+        body { font-family: 'PingFang SC', sans-serif; background: var(--bg); color: var(--t); margin: 0; padding-bottom: 80px; transition: background 0.3s; }
+        .app-container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .view-section { display: none; }
+        .view-section.active { display: block; animation: slideUp 0.3s ease; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* 状态栏 */
+        .header { background: var(--c); padding: 15px; border-radius: 12px; display: flex; justify-content: space-around; margin-bottom: 20px; border: 1px solid #334155; position: sticky; top: 10px; z-index: 50; }
+        .stat-val { display: block; font-size: 1.2rem; font-weight: bold; color: var(--gold); }
+
+        /* 任务卡片样式 */
+        .card { background: var(--c); border-radius: 12px; padding: 15px; margin-bottom: 12px; border-left: 5px solid var(--p); position: relative; }
+        .card.expired { border-left-color: var(--danger); animation: shake 0.5s infinite; background: #2d1b1b; }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-2px); } 75% { transform: translateX(2px); } }
+        
+        .card-title { font-weight: bold; display: flex; justify-content: space-between; align-items: center; }
+        .badge { font-size: 0.7rem; padding: 2px 6px; border-radius: 4px; background: #334155; }
+        
+        /* 按钮组 */
+        .btn-group { display: flex; gap: 8px; margin-top: 12px; }
+        button { flex: 1; padding: 10px; border-radius: 8px; border: none; font-weight: bold; cursor: pointer; transition: 0.2s; }
+        .btn-green { background: var(--success); color: white; }
+        .btn-red { background: var(--danger); color: white; }
+        .btn-main { background: var(--p); color: white; width: 100%; }
+
+        /* 表单样式 */
+        .form-group { background: var(--c); padding: 15px; border-radius: 12px; margin-bottom: 15px; border: 1px solid #334155; }
+        label { display: block; font-size: 0.8rem; color: #94a3b8; margin: 10px 0 5px; }
+        input, select { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: white; box-sizing: border-box; margin-bottom: 5px; }
+        .row { display: flex; gap: 10px; }
+
+        /* 底部导航 */
+        .nav-bar { position: fixed; bottom: 0; left: 0; right: 0; height: 70px; background: #1e293b; display: flex; border-top: 1px solid #334155; }
+        .nav-item { flex: 1; text-align: center; padding-top: 15px; color: #94a3b8; cursor: pointer; font-size: 0.75rem; }
+        .nav-item.active { color: var(--p); }
+        .nav-main { transform: translateY(-15px); }
+        .nav-main .icon-circle { width: 55px; height: 55px; background: var(--p); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto; color: white; font-size: 1.5rem; box-shadow: 0 4px 15px rgba(129,140,248,0.5); }
     </style>
 </head>
 <body>
 
-<div class="container">
-    <h2>👤 角色状态 
-        <div style="display:flex; gap:5px;">
-            <button class="btn btn-ghost" onclick="exportSave()">导出存档</button>
-            <button class="btn btn-ghost" onclick="document.getElementById('importInput').click()">导入</button>
-            <input type="file" id="importInput" style="display:none" onchange="importSave(event)">
-        </div>
-    </h2>
-    <div class="stats-bar">
-        <span>💰 金币: <span id="gold">0</span></span>
-        <span>✨ 经验: <span id="exp">0</span></span>
+<div class="app-container">
+    <div class="header">
+        <div style="text-align:center"><span class="stat-val" id="gold">0</span><small>💰 金币</small></div>
+        <div style="text-align:center"><span class="stat-val" style="color:var(--p)" id="level">1</span><small>⭐ 等级</small></div>
+        <div style="text-align:center"><span class="stat-val" style="color:var(--success)" id="exp">0</span><small>✨ 经验</small></div>
     </div>
 
-    <h2>⚔️ 任务看板</h2>
-    <div id="taskList"></div>
-    
-    <div class="input-group">
-        <input type="text" id="taskName" placeholder="输入任务名称...">
-        <div style="display: flex; gap: 10px;">
-            <input type="number" id="taskValue" placeholder="奖励金额" style="flex: 1;">
-            <select id="taskType">
-                <option value="once">一次性任务</option>
-                <option value="habit">日常/习惯</option>
+    <section id="view-create" class="view-section">
+        <div class="form-group">
+            <h3>📜 签署冒险契约</h3>
+            <label>任务描述</label>
+            <input type="text" id="tName" placeholder="例如：今日不喝奶茶、晚上11点前睡觉...">
+            
+            <label>任务类型</label>
+            <select id="tType" onchange="toggleUi()">
+                <option value="habit">🔄 习惯 (重复挑战)</option>
+                <option value="todo">📌 待办 (一次性任务)</option>
+                <option value="schedule">📅 日程 (限定今日)</option>
             </select>
+
+            <div id="habit-opt">
+                <label>习惯属性</label>
+                <select id="habitMode">
+                    <option value="pos">仅正向完成 (做到了就奖)</option>
+                    <option value="both">正向 & 负向 (迟到/拖延需受罚)</option>
+                </select>
+                <label>每日 DDL (之后会询问是否未完成)</label>
+                <input type="time" id="tDdlHabit" value="23:59">
+            </div>
+
+            <div id="time-opt" style="display:none">
+                <label>截止日期与时间</label>
+                <input type="datetime-local" id="tDdlSingle">
+            </div>
+
+            <div class="row">
+                <div style="flex:1">
+                    <label>成功奖励 (💰)</label>
+                    <input type="number" id="tReward" value="10">
+                </div>
+                <div style="flex:1">
+                    <label>失败惩罚 (💸)</label>
+                    <input type="number" id="tPenalty" value="5">
+                </div>
+            </div>
+            
+            <button class="btn-main" style="margin-top:15px" onclick="createTask()">发布任务</button>
         </div>
-        <button class="btn btn-primary" onclick="addTask()">发布赏金任务</button>
-    </div>
+    </section>
+
+    <section id="view-tasks" class="view-section active">
+        <h3 id="dateDisplay">⚔️ 正在进行的挑战</h3>
+        <div id="taskList"></div>
+    </section>
+
+    <section id="view-store" class="view-section">
+        <h3>🛒 战利品兑换</h3>
+        <div id="storeList"></div>
+    </section>
 </div>
 
-<div class="container">
-    <h2>🏪 赏金商店</h2>
-    <div id="rewardList"></div>
-    <div class="input-group">
-        <input type="text" id="storeName" placeholder="想买的东西/想做的事...">
-        <input type="number" id="storeCost" placeholder="所需金额">
-        <button class="btn btn-primary" style="background: #ec4899;" onclick="addStoreItem()">上架商品</button>
+<nav class="nav-bar">
+    <div class="nav-item" onclick="switchTab('create')">📝<br>发布</div>
+    <div class="nav-item active nav-main" onclick="switchTab('tasks')">
+        <div class="icon-circle">⚔️</div>
     </div>
-</div>
+    <div class="nav-item" onclick="switchTab('store')">🛒<br>商店</div>
+</nav>
 
 <script>
-    // 初始化数据
-    let data = JSON.parse(localStorage.getItem('rpg_todo_v2')) || { 
-        gold: 0, 
-        exp: 0, 
-        tasks: [{name: "欢迎使用任务系统", val: 10, type: "once"}], 
-        store: [{name: "玩一小时游戏", cost: 50}] 
+    let state = JSON.parse(localStorage.getItem('rpg_v4')) || {
+        gold: 10, exp: 0, level: 1, tasks: [], store: [], lastReset: ""
     };
 
-    function save() {
-        localStorage.setItem('rpg_todo_v2', JSON.stringify(data));
-        render();
+    function toggleUi() {
+        const type = document.getElementById('tType').value;
+        document.getElementById('habit-opt').style.display = type === 'habit' ? 'block' : 'none';
+        document.getElementById('time-opt').style.display = type !== 'habit' ? 'block' : 'none';
     }
 
-    function render() {
-        document.getElementById('gold').innerText = data.gold;
-        document.getElementById('exp').innerText = data.exp;
-
-        document.getElementById('taskList').innerHTML = data.tasks.map((t, i) => `
-            <div class="task-card">
-                <div><b>${t.name}</b><span class="reward-tag">💰${t.val}</span></div>
-                <button class="btn btn-green" onclick="complete(${i})">结算</button>
-            </div>
-        `).join('');
-
-        document.getElementById('rewardList').innerHTML = data.store.map((s, i) => `
-            <div class="task-card" style="border-left-color: #ec4899">
-                <div>${s.name} <span class="reward-tag" style="background:#ec4899">💰${s.cost}</span></div>
-                <button class="btn" style="background:#64748b;color:white" onclick="buy(${i})">兑换</button>
-            </div>
-        `).join('');
+    function switchTab(t) {
+        document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        document.getElementById('view-'+t).classList.add('active');
+        if(t === 'tasks') renderTasks();
     }
 
-    // 功能函数
-    function addTask() {
-        const name = document.getElementById('taskName').value;
-        const val = parseInt(document.getElementById('taskValue').value);
-        const type = document.getElementById('taskType').value;
-        if(!name || !val) return alert("请完整填写任务信息！");
-        data.tasks.push({name, val, type});
-        save();
-        document.getElementById('taskName').value = '';
-    }
-
-    function complete(i) {
-        const task = data.tasks[i];
-        data.gold += task.val;
-        data.exp += Math.floor(task.val / 2);
-        if(task.type === 'once') data.tasks.splice(i, 1);
-        save();
-    }
-
-    function addStoreItem() {
-        const name = document.getElementById('storeName').value;
-        const cost = parseInt(document.getElementById('storeCost').value);
-        if(!name || !cost) return;
-        data.store.push({name, cost});
-        save();
-        document.getElementById('storeName').value = '';
-    }
-
-    function buy(i) {
-        const item = data.store[i];
-        if(data.gold >= item.cost) {
-            data.gold -= item.cost;
-            alert("已成功兑换：" + item.name + "！");
-            save();
-        } else {
-            alert("金币不足，快去搬砖！");
-        }
-    }
-
-    // 存档导出/导入（你截图中想要的功能）
-    function exportSave() {
-        const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(data));
-        const downloadAnchorNode = document.createElement('a');
-        downloadAnchorNode.setAttribute("href", dataStr);
-        downloadAnchorNode.setAttribute("download", "my_rpg_save.json");
-        document.body.appendChild(downloadAnchorNode);
-        downloadAnchorNode.click();
-        downloadAnchorNode.remove();
-    }
-
-    function importSave(event) {
-        const reader = new FileReader();
-        reader.onload = function(e) {
-            try {
-                data = JSON.parse(e.target.result);
-                save();
-                alert("存档导入成功！");
-            } catch (err) {
-                alert("无效的存档文件！");
-            }
+    function createTask() {
+        const name = document.getElementById('tName').value;
+        if(!name) return alert("任务名不能为空");
+        
+        const type = document.getElementById('tType').value;
+        const task = {
+            id: Date.now(),
+            name,
+            type,
+            reward: parseInt(document.getElementById('tReward').value),
+            penalty: parseInt(document.getElementById('tPenalty').value),
+            habitMode: document.getElementById('habitMode').value,
+            ddl: type === 'habit' ? document.getElementById('tDdlHabit').value : document.getElementById('tDdlSingle').value,
+            doneDate: "", // 记录最后一次完成日期
+            failDate: ""  // 记录最后一次惩罚日期
         };
-        reader.readAsText(event.target.files[0]);
+        state.tasks.push(task);
+        save();
+        alert("契约已生效！");
+        switchTab('tasks');
     }
 
-    render();
+    function renderTasks() {
+        const list = document.getElementById('taskList');
+        list.innerHTML = "";
+        const now = new Date();
+        const todayStr = now.toLocaleDateString();
+
+        state.tasks.forEach(t => {
+            let isExpired = false;
+            let displayTask = true;
+
+            // DDL 检查逻辑
+            if(t.type === 'habit') {
+                // 习惯：如果今天还没点过“达成”或“失败”，且现在时间已经过了设定的 DDL
+                const [h, m] = t.ddl.split(':');
+                const ddlTime = new Date(); ddlTime.setHours(h, m, 0);
+                if(now > ddlTime && t.doneDate !== todayStr && t.failDate !== todayStr) {
+                    isExpired = true;
+                }
+            } else {
+                // 待办/日程：过了时间没完成
+                if(t.ddl && now > new Date(t.ddl) && t.doneDate !== "COMPLETED") {
+                    isExpired = true;
+                }
+                if(t.doneDate === "COMPLETED") displayTask = false;
+            }
+
+            if(displayTask) {
+                const card = document.createElement('div');
+                card.className = `card ${isExpired ? 'expired' : ''}`;
+                
+                let btnHtml = "";
+                if(isExpired) {
+                    btnHtml = `
+                        <div style="font-size:0.8rem; color:var(--danger); margin-bottom:5px">⚠️ 契约即将违约！是否已完成？</div>
+                        <div class="btn-group">
+                            <button class="btn-green" onclick="settle(${t.id}, 'win')">已完成 (奖💰${t.reward})</button>
+                            <button class="btn-red" onclick="settle(${t.id}, 'fail')">未完成 (罚💸${t.penalty})</button>
+                        </div>
+                    `;
+                } else if(t.type === 'habit' && t.habitMode === 'both') {
+                    btnHtml = `
+                        <div class="btn-group">
+                            <button class="btn-green" onclick="settle(${t.id}, 'win')">✅ 达成</button>
+                            <button class="btn-red" onclick="settle(${t.id}, 'fail')">❌ 违规</button>
+                        </div>
+                    `;
+                } else {
+                    btnHtml = `<button class="btn-main" onclick="settle(${t.id}, 'win')">确认完成</button>`;
+                }
+
+                card.innerHTML = `
+                    <div class="card-title">${t.name} <span class="badge">${t.type}</span></div>
+                    <div style="font-size:0.75rem; color:#94a3b8; margin:5px 0">奖励: +${t.reward} | 惩罚: -${t.penalty}</div>
+                    <div style="font-size:0.75rem; color:#94a3b8">⏰ DDL: ${t.ddl.replace('T', ' ')}</div>
+                    ${btnHtml}
+                `;
+                list.appendChild(card);
+            }
+        });
+    }
+
+    function settle(id, result) {
+        const t = state.tasks.find(x => x.id === id);
+        const todayStr = new Date().toLocaleDateString();
+
+        if(result === 'win') {
+            state.gold += t.reward;
+            state.exp += Math.floor(t.reward / 2);
+            if(t.type === 'habit') t.doneDate = todayStr;
+            else t.doneDate = "COMPLETED";
+            alert(`✨ 获得赏金 💰${t.reward}`);
+        } else {
+            state.gold -= t.penalty;
+            if(t.type === 'habit') t.failDate = todayStr;
+            // 待办任务如果点了未完成，依然留在列表里但今天不再抖动（记录一下失败日期）
+            t.failDate = todayStr; 
+            alert(`💀 契约违约！扣除金币 💸${t.penalty}`);
+        }
+
+        // 升级逻辑
+        if(state.exp >= state.level * 50) {
+            state.level++; state.exp = 0;
+            alert("🎊 等级提升！你变得更强了。");
+        }
+        save();
+        renderTasks();
+    }
+
+    function save() {
+        localStorage.setItem('rpg_v4', JSON.stringify(state));
+        document.getElementById('gold').innerText = state.gold;
+        document.getElementById('exp').innerText = state.exp;
+        document.getElementById('level').innerText = state.level;
+    }
+
+    // 初始化
+    save();
+    renderTasks();
 </script>
 </body>
 </html>
