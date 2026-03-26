@@ -1,0 +1,19 @@
+// 在原有功能基础上增加导出/导入
+function exportSave() {
+    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(data));
+    const downloadAnchorNode = document.createElement('a');
+    downloadAnchorNode.setAttribute("href", dataStr);
+    downloadAnchorNode.setAttribute("download", "my_rpg_save.json");
+    document.body.appendChild(downloadAnchorNode);
+    downloadAnchorNode.click();
+    downloadAnchorNode.remove();
+}
+
+function importSave(event) {
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        data = JSON.parse(e.target.result);
+        save();
+    };
+    reader.readAsText(event.target.files[0]);
+}
