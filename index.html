@@ -3,257 +3,366 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>硬核冒险者终端 V4.0</title>
+    <title>冒险者终端 V5.0 - 专业版</title>
     <style>
-        :root { --p: #818cf8; --bg: #0f172a; --c: #1e293b; --t: #f1f5f9; --gold: #f59e0b; --danger: #ef4444; --success: #10b981; }
-        body { font-family: 'PingFang SC', sans-serif; background: var(--bg); color: var(--t); margin: 0; padding-bottom: 80px; transition: background 0.3s; }
-        .app-container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        :root { --p: #818cf8; --bg: #0f172a; --c: #1e293b; --t: #f1f5f9; --gold: #f59e0b; --danger: #ef4444; --success: #10b981; --warning: #eab308; }
+        body { font-family: 'PingFang SC', sans-serif; background: var(--bg); color: var(--t); margin: 0; padding-bottom: 90px; }
+        .app-container { max-width: 800px; margin: 0 auto; padding: 15px; }
+        
+        /* 布局控制 */
         .view-section { display: none; }
-        .view-section.active { display: block; animation: slideUp 0.3s ease; }
-        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .view-section.active { display: block; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
-        /* 状态栏 */
-        .header { background: var(--c); padding: 15px; border-radius: 12px; display: flex; justify-content: space-around; margin-bottom: 20px; border: 1px solid #334155; position: sticky; top: 10px; z-index: 50; }
-        .stat-val { display: block; font-size: 1.2rem; font-weight: bold; color: var(--gold); }
+        /* 顶部状态 */
+        .header { background: var(--c); padding: 12px; border-radius: 12px; display: flex; justify-content: space-around; margin-bottom: 15px; border: 1px solid #334155; position: sticky; top: 10px; z-index: 100; }
+        .stat-val { font-weight: bold; color: var(--gold); }
 
-        /* 任务卡片样式 */
-        .card { background: var(--c); border-radius: 12px; padding: 15px; margin-bottom: 12px; border-left: 5px solid var(--p); position: relative; }
-        .card.expired { border-left-color: var(--danger); animation: shake 0.5s infinite; background: #2d1b1b; }
-        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-2px); } 75% { transform: translateX(2px); } }
-        
-        .card-title { font-weight: bold; display: flex; justify-content: space-between; align-items: center; }
-        .badge { font-size: 0.7rem; padding: 2px 6px; border-radius: 4px; background: #334155; }
-        
-        /* 按钮组 */
-        .btn-group { display: flex; gap: 8px; margin-top: 12px; }
-        button { flex: 1; padding: 10px; border-radius: 8px; border: none; font-weight: bold; cursor: pointer; transition: 0.2s; }
-        .btn-green { background: var(--success); color: white; }
-        .btn-red { background: var(--danger); color: white; }
-        .btn-main { background: var(--p); color: white; width: 100%; }
+        /* 任务面板：双列布局 */
+        .task-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        @media (max-width: 600px) { .task-grid { grid-template-columns: 1fr; } }
+        .column-title { font-size: 0.8rem; color: #94a3b8; margin-bottom: 10px; border-left: 3px solid var(--p); padding-left: 8px; }
+
+        /* 卡片通用 */
+        .card { background: var(--c); border-radius: 10px; padding: 12px; margin-bottom: 10px; border: 1px solid #334155; position: relative; }
+        .card.expired { border-color: var(--danger); background: #2d1b1b; }
+        .card-title { font-weight: bold; font-size: 0.95rem; margin-bottom: 5px; }
+        .card-sub { font-size: 0.75rem; color: #94a3b8; }
+
+        /* 日历样式 */
+        .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; background: #334155; border: 1px solid #334155; }
+        .cal-day { background: var(--c); aspect-ratio: 1/1; font-size: 0.7rem; padding: 2px; position: relative; }
+        .cal-header { background: #1e293b; text-align: center; padding: 5px 0; font-size: 0.7rem; color: #94a3b8; }
+        .has-task::after { content: ''; width: 4px; height: 4px; background: var(--p); border-radius: 50%; position: absolute; bottom: 4px; left: 50%; transform: translateX(-50%); }
+
+        /* 底部导航栏：5图标 */
+        .nav-bar { position: fixed; bottom: 0; left: 0; right: 0; height: 75px; background: #1e293b; display: flex; border-top: 1px solid #475569; z-index: 1000; }
+        .nav-item { flex: 1; text-align: center; padding-top: 12px; color: #94a3b8; cursor: pointer; font-size: 0.65rem; transition: 0.2s; }
+        .nav-item.active { color: var(--p); }
+        .nav-main { transform: translateY(-18px); flex: 1.2; }
+        .nav-main div { width: 55px; height: 55px; background: var(--p); border-radius: 50%; margin: 0 auto; display: flex; align-items: center; justify-content: center; color: white; font-size: 1.4rem; box-shadow: 0 4px 15px rgba(129,140,248,0.5); border: 4px solid var(--bg); }
+
+        /* 商店图标放大 */
+        .store-icon { font-size: 2.5rem; margin-right: 15px; }
 
         /* 表单样式 */
-        .form-group { background: var(--c); padding: 15px; border-radius: 12px; margin-bottom: 15px; border: 1px solid #334155; }
-        label { display: block; font-size: 0.8rem; color: #94a3b8; margin: 10px 0 5px; }
-        input, select { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: white; box-sizing: border-box; margin-bottom: 5px; }
-        .row { display: flex; gap: 10px; }
-
-        /* 底部导航 */
-        .nav-bar { position: fixed; bottom: 0; left: 0; right: 0; height: 70px; background: #1e293b; display: flex; border-top: 1px solid #334155; }
-        .nav-item { flex: 1; text-align: center; padding-top: 15px; color: #94a3b8; cursor: pointer; font-size: 0.75rem; }
-        .nav-item.active { color: var(--p); }
-        .nav-main { transform: translateY(-15px); }
-        .nav-main .icon-circle { width: 55px; height: 55px; background: var(--p); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto; color: white; font-size: 1.5rem; box-shadow: 0 4px 15px rgba(129,140,248,0.5); }
+        .form-box { background: var(--c); padding: 15px; border-radius: 12px; margin-bottom: 15px; border: 1px solid #334155; }
+        input, select, button { width: 100%; padding: 10px; margin-top: 8px; border-radius: 6px; border: 1px solid #334155; background: #0f172a; color: white; box-sizing: border-box; }
+        .btn-confirm { background: var(--p); border: none; font-weight: bold; cursor: pointer; }
     </style>
 </head>
 <body>
 
 <div class="app-container">
     <div class="header">
-        <div style="text-align:center"><span class="stat-val" id="gold">0</span><small>💰 金币</small></div>
-        <div style="text-align:center"><span class="stat-val" style="color:var(--p)" id="level">1</span><small>⭐ 等级</small></div>
-        <div style="text-align:center"><span class="stat-val" style="color:var(--success)" id="exp">0</span><small>✨ 经验</small></div>
+        <div><span class="stat-val" id="gVal">0</span> 💰</div>
+        <div><span class="stat-val" style="color:var(--p)" id="lVal">1</span> ⭐</div>
+        <div><span class="stat-val" style="color:var(--success)" id="eVal">0</span> ✨</div>
     </div>
 
-    <section id="view-create" class="view-section">
-        <div class="form-group">
-            <h3>📜 签署冒险契约</h3>
-            <label>任务描述</label>
-            <input type="text" id="tName" placeholder="例如：今日不喝奶茶、晚上11点前睡觉...">
-            
-            <label>任务类型</label>
-            <select id="tType" onchange="toggleUi()">
-                <option value="habit">🔄 习惯 (重复挑战)</option>
-                <option value="todo">📌 待办 (一次性任务)</option>
-                <option value="schedule">📅 日程 (限定今日)</option>
+    <section id="v-create" class="view-section">
+        <div class="form-box">
+            <h3>📝 契约发布</h3>
+            <input type="text" id="inName" placeholder="任务内容...">
+            <select id="inType" onchange="toggleIn()">
+                <option value="habit">🔄 习惯 (每日重复)</option>
+                <option value="todo">📌 待办 (完成后消失)</option>
+                <option value="schedule">📅 日程 (指定日期)</option>
             </select>
-
-            <div id="habit-opt">
-                <label>习惯属性</label>
-                <select id="habitMode">
-                    <option value="pos">仅正向完成 (做到了就奖)</option>
-                    <option value="both">正向 & 负向 (迟到/拖延需受罚)</option>
+            <div id="inHabit">
+                <select id="inHMode">
+                    <option value="pos">正向习惯</option>
+                    <option value="both">正/负双向</option>
                 </select>
-                <label>每日 DDL (之后会询问是否未完成)</label>
-                <input type="time" id="tDdlHabit" value="23:59">
+                <input type="time" id="inHDdl" value="23:59">
             </div>
-
-            <div id="time-opt" style="display:none">
-                <label>截止日期与时间</label>
-                <input type="datetime-local" id="tDdlSingle">
+            <div id="inSingle" style="display:none">
+                <label style="font-size:0.7rem; color:#94a3b8">截止时间</label>
+                <input type="datetime-local" id="inSDdl">
+                <label style="font-size:0.7rem; color:#94a3b8">提前显示天数 (n)</label>
+                <input type="number" id="inLead" value="3">
             </div>
-
-            <div class="row">
-                <div style="flex:1">
-                    <label>成功奖励 (💰)</label>
-                    <input type="number" id="tReward" value="10">
-                </div>
-                <div style="flex:1">
-                    <label>失败惩罚 (💸)</label>
-                    <input type="number" id="tPenalty" value="5">
-                </div>
+            <div style="display:flex; gap:10px">
+                <input type="number" id="inRew" placeholder="奖励💰" value="10">
+                <input type="number" id="inPen" placeholder="惩罚💸" value="5">
             </div>
-            
-            <button class="btn-main" style="margin-top:15px" onclick="createTask()">发布任务</button>
+            <button class="btn-confirm" onclick="addTask()">确认发布</button>
         </div>
     </section>
 
-    <section id="view-tasks" class="view-section active">
-        <h3 id="dateDisplay">⚔️ 正在进行的挑战</h3>
-        <div id="taskList"></div>
+    <section id="v-preview" class="view-section">
+        <div style="display:flex; gap:10px; margin-bottom:15px">
+            <button onclick="switchPre('list')" style="flex:1">列表视图</button>
+            <button onclick="switchPre('cal')" style="flex:1">日历视图</button>
+        </div>
+        <div id="pre-list"></div>
+        <div id="pre-cal" style="display:none">
+            <h4 id="calMonth" style="text-align:center"></h4>
+            <div class="calendar-grid" id="calGrid"></div>
+        </div>
     </section>
 
-    <section id="view-store" class="view-section">
-        <h3>🛒 战利品兑换</h3>
-        <div id="storeList"></div>
+    <section id="v-tasks" class="view-section active">
+        <div class="task-grid">
+            <div>
+                <div class="column-title">今日要事 (或已过期)</div>
+                <div id="task-left"></div>
+            </div>
+            <div>
+                <div class="column-title">后续整备 (提前预警)</div>
+                <div id="task-right"></div>
+            </div>
+        </div>
+    </section>
+
+    <section id="v-log" class="view-section">
+        <div class="card">
+            <h4>📊 冒险统计 (60天内)</h4>
+            <div id="log-stats"></div>
+        </div>
+        <div id="log-list" style="font-size:0.8rem"></div>
+    </section>
+
+    <section id="v-store" class="view-section">
+        <div class="form-box">
+            <h4>🛒 补给上架</h4>
+            <div style="display:flex; gap:5px">
+                <input type="text" id="stEmoji" placeholder="图标" style="flex:0.3">
+                <input type="text" id="stName" placeholder="商品名称..." style="flex:1">
+            </div>
+            <input type="number" id="stCost" placeholder="所需金币">
+            <select id="stRepeat">
+                <option value="y">🔄 可反复购买</option>
+                <option value="n">📦 一次性消费</option>
+            </select>
+            <button class="btn-confirm" style="background:var(--pink)" onclick="addStore()">上架</button>
+        </div>
+        <div id="store-list"></div>
     </section>
 </div>
 
 <nav class="nav-bar">
-    <div class="nav-item" onclick="switchTab('create')">📝<br>发布</div>
-    <div class="nav-item active nav-main" onclick="switchTab('tasks')">
-        <div class="icon-circle">⚔️</div>
-    </div>
-    <div class="nav-item" onclick="switchTab('store')">🛒<br>商店</div>
+    <div class="nav-item" id="n-create" onclick="switchTab('create')">📝<br>发布</div>
+    <div class="nav-item" id="n-preview" onclick="switchTab('preview')">📅<br>预览</div>
+    <div class="nav-item nav-main" id="n-tasks" onclick="switchTab('tasks')"><div>⚔️</div></div>
+    <div class="nav-item" id="n-log" onclick="switchTab('log')">📜<br>日志</div>
+    <div class="nav-item" id="n-store" onclick="switchTab('store')">🛒<br>商店</div>
 </nav>
 
 <script>
-    let state = JSON.parse(localStorage.getItem('rpg_v4')) || {
-        gold: 10, exp: 0, level: 1, tasks: [], store: [], lastReset: ""
+    // --- 数据持久化 ---
+    let s = JSON.parse(localStorage.getItem('rpg_v5')) || {
+        g: 100, e: 0, l: 1, tasks: [], store: [], logs: []
     };
 
-    function toggleUi() {
-        const type = document.getElementById('tType').value;
-        document.getElementById('habit-opt').style.display = type === 'habit' ? 'block' : 'none';
-        document.getElementById('time-opt').style.display = type !== 'habit' ? 'block' : 'none';
+    function save() {
+        // 清理超过60天的日志
+        const limit = Date.now() - 60 * 24 * 60 * 60 * 1000;
+        s.logs = s.logs.filter(l => l.t > limit);
+        localStorage.setItem('rpg_v5', JSON.stringify(s));
+        document.getElementById('gVal').innerText = s.g;
+        document.getElementById('eVal').innerText = s.e;
+        document.getElementById('lVal').innerText = s.l;
     }
 
+    // --- 路由系统 ---
     function switchTab(t) {
-        document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+        document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
         document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-        document.getElementById('view-'+t).classList.add('active');
+        document.getElementById('v-'+t).classList.add('active');
+        document.getElementById('n-'+t).classList.add('active');
         if(t === 'tasks') renderTasks();
+        if(t === 'preview') renderPreview();
+        if(t === 'log') renderLog();
+        if(t === 'store') renderStore();
     }
 
-    function createTask() {
-        const name = document.getElementById('tName').value;
-        if(!name) return alert("任务名不能为空");
-        
-        const type = document.getElementById('tType').value;
+    function toggleIn() {
+        const type = document.getElementById('inType').value;
+        document.getElementById('inHabit').style.display = type === 'habit' ? 'block' : 'none';
+        document.getElementById('inSingle').style.display = type !== 'habit' ? 'block' : 'none';
+    }
+
+    // --- 核心逻辑：任务管理 ---
+    function addTask() {
+        const type = document.getElementById('inType').value;
         const task = {
             id: Date.now(),
-            name,
-            type,
-            reward: parseInt(document.getElementById('tReward').value),
-            penalty: parseInt(document.getElementById('tPenalty').value),
-            habitMode: document.getElementById('habitMode').value,
-            ddl: type === 'habit' ? document.getElementById('tDdlHabit').value : document.getElementById('tDdlSingle').value,
-            doneDate: "", // 记录最后一次完成日期
-            failDate: ""  // 记录最后一次惩罚日期
+            name: document.getElementById('inName').value,
+            type: type,
+            rew: parseInt(document.getElementById('inRew').value),
+            pen: parseInt(document.getElementById('inPen').value),
+            doneD: "", failD: ""
         };
-        state.tasks.push(task);
-        save();
-        alert("契约已生效！");
-        switchTab('tasks');
+        if(type === 'habit') {
+            task.mode = document.getElementById('inHMode').value;
+            task.ddl = document.getElementById('inHDdl').value;
+        } else {
+            task.ddl = document.getElementById('inSDdl').value;
+            task.lead = parseInt(document.getElementById('inLead').value);
+        }
+        s.tasks.push(task);
+        save(); switchTab('tasks');
     }
 
     function renderTasks() {
-        const list = document.getElementById('taskList');
-        list.innerHTML = "";
+        const left = document.getElementById('task-left');
+        const right = document.getElementById('task-right');
+        left.innerHTML = ""; right.innerHTML = "";
         const now = new Date();
         const todayStr = now.toLocaleDateString();
 
-        state.tasks.forEach(t => {
+        s.tasks.forEach(t => {
+            if(t.doneD === "CMP") return; // 一次性任务完成不显示
+            
+            let displayMode = ""; // "left", "right", or "none"
             let isExpired = false;
-            let displayTask = true;
 
-            // DDL 检查逻辑
             if(t.type === 'habit') {
-                // 习惯：如果今天还没点过“达成”或“失败”，且现在时间已经过了设定的 DDL
                 const [h, m] = t.ddl.split(':');
-                const ddlTime = new Date(); ddlTime.setHours(h, m, 0);
-                if(now > ddlTime && t.doneDate !== todayStr && t.failDate !== todayStr) {
-                    isExpired = true;
-                }
+                const dTime = new Date(); dTime.setHours(h, m, 0);
+                if(now > dTime && t.doneD !== todayStr && t.failD !== todayStr) isExpired = true;
+                displayMode = "left";
             } else {
-                // 待办/日程：过了时间没完成
-                if(t.ddl && now > new Date(t.ddl) && t.doneDate !== "COMPLETED") {
-                    isExpired = true;
-                }
-                if(t.doneDate === "COMPLETED") displayTask = false;
+                const ddlDate = new Date(t.ddl);
+                const leadMs = t.lead * 24 * 60 * 60 * 1000;
+                if(now > ddlDate) { isExpired = true; displayMode = "left"; }
+                else if(ddlDate.toLocaleDateString() === todayStr) { displayMode = "left"; }
+                else if((ddlDate - now) <= leadMs) { displayMode = "right"; }
             }
 
-            if(displayTask) {
-                const card = document.createElement('div');
-                card.className = `card ${isExpired ? 'expired' : ''}`;
-                
-                let btnHtml = "";
-                if(isExpired) {
-                    btnHtml = `
-                        <div style="font-size:0.8rem; color:var(--danger); margin-bottom:5px">⚠️ 契约即将违约！是否已完成？</div>
-                        <div class="btn-group">
-                            <button class="btn-green" onclick="settle(${t.id}, 'win')">已完成 (奖💰${t.reward})</button>
-                            <button class="btn-red" onclick="settle(${t.id}, 'fail')">未完成 (罚💸${t.penalty})</button>
+            if(displayMode) {
+                const html = `
+                    <div class="card ${isExpired?'expired':''}">
+                        <div class="card-title">${t.name}</div>
+                        <div class="card-sub">⏰ ${t.ddl.replace('T',' ')}</div>
+                        <div style="display:flex; gap:5px; margin-top:8px">
+                            <button onclick="settle(${t.id},'w')" class="btn-confirm" style="margin:0; padding:5px; background:var(--success)">✅</button>
+                            ${(t.mode==='both'||isExpired) ? `<button onclick="settle(${t.id},'f')" class="btn-confirm" style="margin:0; padding:5px; background:var(--danger)">❌</button>` : ''}
                         </div>
-                    `;
-                } else if(t.type === 'habit' && t.habitMode === 'both') {
-                    btnHtml = `
-                        <div class="btn-group">
-                            <button class="btn-green" onclick="settle(${t.id}, 'win')">✅ 达成</button>
-                            <button class="btn-red" onclick="settle(${t.id}, 'fail')">❌ 违规</button>
-                        </div>
-                    `;
-                } else {
-                    btnHtml = `<button class="btn-main" onclick="settle(${t.id}, 'win')">确认完成</button>`;
-                }
-
-                card.innerHTML = `
-                    <div class="card-title">${t.name} <span class="badge">${t.type}</span></div>
-                    <div style="font-size:0.75rem; color:#94a3b8; margin:5px 0">奖励: +${t.reward} | 惩罚: -${t.penalty}</div>
-                    <div style="font-size:0.75rem; color:#94a3b8">⏰ DDL: ${t.ddl.replace('T', ' ')}</div>
-                    ${btnHtml}
+                    </div>
                 `;
-                list.appendChild(card);
+                (displayMode === "left" ? left : right).insertAdjacentHTML('beforeend', html);
             }
         });
     }
 
-    function settle(id, result) {
-        const t = state.tasks.find(x => x.id === id);
-        const todayStr = new Date().toLocaleDateString();
+    function settle(id, res) {
+        const t = s.tasks.find(x => x.id === id);
+        const today = new Date().toLocaleDateString();
+        const log = { t: Date.now(), name: t.name, type: t.type };
 
-        if(result === 'win') {
-            state.gold += t.reward;
-            state.exp += Math.floor(t.reward / 2);
-            if(t.type === 'habit') t.doneDate = todayStr;
-            else t.doneDate = "COMPLETED";
-            alert(`✨ 获得赏金 💰${t.reward}`);
+        if(res === 'w') {
+            s.g += t.rew; s.e += Math.floor(t.rew/2);
+            log.res = "success";
+            if(t.type === 'habit') t.doneD = today; else t.doneD = "CMP";
         } else {
-            state.gold -= t.penalty;
-            if(t.type === 'habit') t.failDate = todayStr;
-            // 待办任务如果点了未完成，依然留在列表里但今天不再抖动（记录一下失败日期）
-            t.failDate = todayStr; 
-            alert(`💀 契约违约！扣除金币 💸${t.penalty}`);
+            s.g -= t.pen; log.res = "fail";
+            if(t.type === 'habit') t.failD = today;
         }
-
-        // 升级逻辑
-        if(state.exp >= state.level * 50) {
-            state.level++; state.exp = 0;
-            alert("🎊 等级提升！你变得更强了。");
-        }
-        save();
-        renderTasks();
+        s.logs.push(log);
+        if(s.e >= s.l * 100) { s.l++; s.e = 0; }
+        save(); renderTasks();
     }
 
-    function save() {
-        localStorage.setItem('rpg_v4', JSON.stringify(state));
-        document.getElementById('gold').innerText = state.gold;
-        document.getElementById('exp').innerText = state.exp;
-        document.getElementById('level').innerText = state.level;
+    // --- 日程预览 & 日历 ---
+    function switchPre(m) {
+        document.getElementById('pre-list').style.display = m === 'list' ? 'block' : 'none';
+        document.getElementById('pre-cal').style.display = m === 'cal' ? 'block' : 'none';
+    }
+
+    function renderPreview() {
+        const list = document.getElementById('pre-list');
+        const tasks = s.tasks.filter(t => t.type !== 'habit' && t.doneD !== "CMP")
+                            .sort((a,b) => new Date(a.ddl) - new Date(b.ddl));
+        list.innerHTML = tasks.map(t => `
+            <div class="card"><b>${t.ddl.split('T')[0]}</b> | ${t.name} <small>(${t.ddl.split('T')[1]||'无时间'})</small></div>
+        `).join('');
+
+        // 简易日历
+        const grid = document.getElementById('calGrid');
+        grid.innerHTML = ['一','二','三','四','五','六','日'].map(d => `<div class="cal-header">${d}</div>`).join('');
+        const d = new Date(); d.setDate(1);
+        document.getElementById('calMonth').innerText = `${d.getFullYear()}年 ${d.getMonth()+1}月`;
+        let startDay = d.getDay() || 7;
+        for(let i=1; i<startDay; i++) grid.insertAdjacentHTML('beforeend', '<div class="cal-day"></div>');
+        const daysInMonth = new Date(d.getFullYear(), d.getMonth()+1, 0).getDate();
+        for(let i=1; i<=daysInMonth; i++) {
+            const dateStr = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(i).padStart(2,'0')}`;
+            const hasTask = s.tasks.some(t => t.ddl && t.ddl.startsWith(dateStr));
+            grid.insertAdjacentHTML('beforeend', `<div class="cal-day ${hasTask?'has-task':''}">${i}</div>`);
+        }
+    }
+
+    // --- 冒险日志 (60天统计) ---
+    function renderLog() {
+        const stats = document.getElementById('log-stats');
+        const now = new Date();
+        const weekAgo = now - 7 * 24 * 60 * 60 * 1000;
+        const monthAgo = now - 30 * 24 * 60 * 60 * 1000;
+
+        const wLogs = s.logs.filter(l => l.t > weekAgo && l.type === 'habit');
+        const mLogs = s.logs.filter(l => l.t > monthAgo);
+
+        let gGain = 0, gLoss = 0;
+        mLogs.forEach(l => {
+            const task = s.tasks.find(t => t.name === l.name);
+            if(!task) return;
+            if(l.res === 'success') gGain += task.rew; else gLoss += task.pen;
+        });
+
+        stats.innerHTML = `
+            <p>📅 本周习惯执行：
+                <span style="color:var(--success)">✅${wLogs.filter(l=>l.res==='success').length}</span> | 
+                <span style="color:var(--danger)">❌${wLogs.filter(l=>l.res==='fail').length}</span>
+            </p>
+            <p>💰 本月财务：+${gGain} / -${gLoss}</p>
+        `;
+
+        document.getElementById('log-list').innerHTML = s.logs.slice(-15).reverse().map(l => `
+            <div style="border-bottom:1px solid #334155; padding:5px; color:${l.res==='success'? 'var(--success)':'var(--danger)'}">
+                [${new Date(l.t).toLocaleDateString()}] ${l.name} - ${l.res==='success'?'达成':'违约'}
+            </div>
+        `).join('');
+    }
+
+    // --- 商店逻辑 ---
+    function addStore() {
+        s.store.push({
+            id: Date.now(),
+            icon: document.getElementById('stEmoji').value || '🎁',
+            name: document.getElementById('stName').value,
+            cost: parseInt(document.getElementById('stCost').value),
+            rep: document.getElementById('stRepeat').value
+        });
+        save(); renderStore();
+    }
+
+    function renderStore() {
+        document.getElementById('store-list').innerHTML = s.store.map(i => `
+            <div class="card" style="display:flex; align-items:center">
+                <div class="store-icon">${i.icon}</div>
+                <div style="flex:1">
+                    <div class="card-title">${i.name}</div>
+                    <div style="color:var(--gold)">💰 ${i.cost}</div>
+                </div>
+                <button onclick="buy(${i.id})" style="width:auto; background:var(--pink)">兑换</button>
+            </div>
+        `).join('');
+    }
+
+    function buy(id) {
+        const idx = s.store.findIndex(x => x.id === id);
+        const i = s.store[idx];
+        if(s.g >= i.cost) {
+            s.g -= i.cost; alert("兑换成功！");
+            if(i.rep === 'n') s.store.splice(idx, 1);
+            save(); renderStore();
+        } else alert("金币不足！");
     }
 
     // 初始化
-    save();
-    renderTasks();
+    save(); switchTab('tasks');
 </script>
 </body>
 </html>
